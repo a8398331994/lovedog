@@ -12,12 +12,15 @@ class EditAction(enum.Enum):
 
 
 class CustomerEditWindowController(QtWidgets.QDialog, Ui_Dialog):
+    CANCEL = "cancel"
+    CONFIRM = "confirm"
+
     def __init__(self, action: EditAction, parent=None):
         """_summary_"""
         super(CustomerEditWindowController, self).__init__(parent)
         self.setupUi(self)
         self._action = action
-        self._close_event = "cancel"
+        self._close_event = self.CANCEL
 
         if action == EditAction.CREATE_NEW_CUSTOMER:
             self.setWindowTitle("新增客戶資料")
@@ -36,16 +39,17 @@ class CustomerEditWindowController(QtWidgets.QDialog, Ui_Dialog):
             self.groupBox_basic_info.hide()
 
         self.pushButton_cancel.clicked.connect(
-            lambda: self._dialog_close_event("cancel")
+            lambda: self._dialog_close_event(self.CANCEL)
         )
         self.pushButton_confirm.clicked.connect(
-            lambda: self._dialog_close_event("confirm")
+            lambda: self._dialog_close_event(self.CONFIRM)
         )
 
     def _dialog_close_event(self, event: str):
         """_summary_"""
         self._close_event = event
         self.close()
+        self._close_event = self.CANCEL
 
     def closeEvent(self, event):
         """_summary_
