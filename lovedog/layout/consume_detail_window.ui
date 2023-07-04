@@ -37,7 +37,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit">
+             <widget class="QLineEdit" name="lineEdit_phone">
               <property name="readOnly">
                <bool>true</bool>
               </property>
@@ -55,14 +55,14 @@
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_2">
+             <widget class="QLineEdit" name="lineEdit_customer_name">
               <property name="readOnly">
                <bool>true</bool>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QComboBox" name="comboBox">
+             <widget class="QComboBox" name="comboBox_customer_gender">
               <item>
                <property name="text">
                 <string>先生</string>
@@ -87,7 +87,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_3">
+             <widget class="QLineEdit" name="lineEdit_pet_name">
               <property name="readOnly">
                <bool>true</bool>
               </property>
@@ -103,7 +103,7 @@
                </widget>
               </item>
               <item>
-               <widget class="QComboBox" name="comboBox_2">
+               <widget class="QComboBox" name="comboBox_pet_type">
                 <item>
                  <property name="text">
                   <string>狗</string>
@@ -128,7 +128,7 @@
                </widget>
               </item>
               <item>
-               <widget class="QComboBox" name="comboBox_4">
+               <widget class="QComboBox" name="comboBox_pet_gender">
                 <item>
                  <property name="text">
                   <string>公</string>
@@ -153,7 +153,12 @@
                </widget>
               </item>
               <item>
-               <widget class="QComboBox" name="comboBox_3">
+               <widget class="QComboBox" name="comboBox_pet_size">
+                <item>
+                 <property name="text">
+                  <string>小</string>
+                 </property>
+                </item>
                 <item>
                  <property name="text">
                   <string>中</string>
@@ -162,11 +167,6 @@
                 <item>
                  <property name="text">
                   <string>大</string>
-                 </property>
-                </item>
-                <item>
-                 <property name="text">
-                  <string>小</string>
                  </property>
                 </item>
                </widget>
@@ -185,7 +185,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_6">
+             <widget class="QLineEdit" name="lineEdit_description">
               <property name="readOnly">
                <bool>true</bool>
               </property>
@@ -203,7 +203,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_5">
+             <widget class="QLineEdit" name="lineEdit_create_time">
               <property name="readOnly">
                <bool>true</bool>
               </property>

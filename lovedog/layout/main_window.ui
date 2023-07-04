@@ -39,7 +39,7 @@
          </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="lineEdit_search"/>
+         <widget class="QLineEdit" name="lineEdit_query"/>
         </item>
         <item>
          <widget class="QPushButton" name="pushButton_search">
