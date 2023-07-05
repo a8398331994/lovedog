@@ -208,7 +208,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QGroupBox" name="groupBox_consume_info">
+      <widget class="QGroupBox" name="groupBox_consumption_info">
        <property name="title">
         <string>消費資料</string>
        </property>
@@ -228,7 +228,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QLineEdit" name="lineEdit_consume_price"/>
+             <widget class="QLineEdit" name="lineEdit_consumption_price"/>
             </item>
             <item>
              <layout class="QHBoxLayout" name="horizontalLayout_11">
@@ -240,7 +240,7 @@
                </widget>
               </item>
               <item>
-               <widget class="QDateTimeEdit" name="dateTimeEdit_consume_time"/>
+               <widget class="QDateTimeEdit" name="dateTimeEdit_consumption_time"/>
               </item>
              </layout>
             </item>
@@ -256,7 +256,7 @@
              </widget>
             </item>
             <item>
-             <widget class="QTextEdit" name="textEdit_consume_description"/>
+             <widget class="QTextEdit" name="textEdit_consumption_description"/>
             </item>
            </layout>
           </item>

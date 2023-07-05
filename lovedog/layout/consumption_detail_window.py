@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-# Form implementation generated from reading ui file 'consume_detail_window.ui'
+# Form implementation generated from reading ui file 'consumption_detail_window.ui'
 #
 # Created by: PyQt5 UI code generator 5.15.9
 #
@@ -129,11 +129,11 @@ class Ui_Dialog(object):
         self.verticalLayout_6.setObjectName("verticalLayout_6")
         self.verticalLayout_5 = QtWidgets.QVBoxLayout()
         self.verticalLayout_5.setObjectName("verticalLayout_5")
-        self.tableWidget_consume_record = QtWidgets.QTableWidget(self.groupBox_2)
-        self.tableWidget_consume_record.setObjectName("tableWidget_consume_record")
-        self.tableWidget_consume_record.setColumnCount(0)
-        self.tableWidget_consume_record.setRowCount(0)
-        self.verticalLayout_5.addWidget(self.tableWidget_consume_record)
+        self.tableWidget_consumption_record = QtWidgets.QTableWidget(self.groupBox_2)
+        self.tableWidget_consumption_record.setObjectName("tableWidget_consumption_record")
+        self.tableWidget_consumption_record.setColumnCount(0)
+        self.tableWidget_consumption_record.setRowCount(0)
+        self.verticalLayout_5.addWidget(self.tableWidget_consumption_record)
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_8.setObjectName("horizontalLayout_8")
         self.label_6 = QtWidgets.QLabel(self.groupBox_2)

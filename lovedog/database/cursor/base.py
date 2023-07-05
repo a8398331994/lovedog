@@ -1,5 +1,5 @@
 from lovedog.model.customer_info import CustomerInfo
-from lovedog.model.consume_info import ConsumerInfo
+from lovedog.model.consumption_info import ConsumptionInfo
 from abc import abstractmethod
 from typing import Any, Iterable
 

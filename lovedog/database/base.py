@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from lovedog.model.customer_info import CustomerInfo
-from lovedog.model.consume_info import ConsumerInfo
+from lovedog.model.consumption_info import ConsumptionInfo
 from lovedog.database.cursor.base import CustomerInfoCursor
 from typing import Any
 import logging
@@ -75,7 +75,7 @@ class LoveDogDB:
         """
 
     @abstractmethod
-    def find_consume_detail(
+    def find_consumption_detail(
         self, query: dict, customer_info: CustomerInfo = None, **kwargs
     ):
         """_summary_
@@ -86,24 +86,26 @@ class LoveDogDB:
         """
 
     @abstractmethod
-    def insert_consume_detail(self, consume_info: ConsumerInfo, **kwargs) -> int:
+    def insert_consumption_detail(
+        self, consumption_info: ConsumptionInfo, **kwargs
+    ) -> int:
         """_summary_
 
         Args:
-            consume_info (ConsumerInfo): _description_
+            consumption_info (ConsumptionInfo): _description_
 
         Returns:
             int: _description_
         """
 
     @abstractmethod
-    def update_consume_detail(
-        self, query: dict, consumer_info: ConsumerInfo = None, **kwargs
+    def update_consumption_detail(
+        self, query: dict, consumption_info: ConsumptionInfo = None, **kwargs
     ) -> int:
         """_summary_"""
 
     @abstractmethod
-    def delete_consume_detail(
-        self, query: dict, consumer_info: ConsumerInfo = None, **kwargs
+    def delete_consumption_detail(
+        self, query: dict, consumption_info: ConsumptionInfo = None, **kwargs
     ) -> int:
         """_summary_"""

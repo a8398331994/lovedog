@@ -235,7 +235,7 @@
         <item>
          <layout class="QVBoxLayout" name="verticalLayout_5">
           <item>
-           <widget class="QTableWidget" name="tableWidget_consume_record"/>
+           <widget class="QTableWidget" name="tableWidget_consumption_record"/>
           </item>
           <item>
            <layout class="QHBoxLayout" name="horizontalLayout_8">

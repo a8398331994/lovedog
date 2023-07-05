@@ -7,8 +7,8 @@ import enum
 class EditAction(enum.Enum):
     CREATE_NEW_CUSTOMER = 0
     MODIFY_CUSTOMER_INFO = 1
-    CREATE_CONSUME_INFO = 2
-    MODIFY_CONSUME_INFO = 3
+    CREATE_CONSUMPTION_INFO = 2
+    MODIFY_CONSUMPTION_INFO = 3
 
 
 class CustomerEditWindowController(QtWidgets.QDialog, Ui_Dialog):
@@ -21,19 +21,23 @@ class CustomerEditWindowController(QtWidgets.QDialog, Ui_Dialog):
         self.setupUi(self)
         self._action = action
         self._close_event = self.CANCEL
+        self.dateTimeEdit_consumption_time.setDateTime(
+            QtCore.QDateTime.currentDateTime()
+        )
+        self.dateTimeEdit_consumption_time.setDisplayFormat("yyyy/MM/dd hh:mm")
 
         if action == EditAction.CREATE_NEW_CUSTOMER:
             self.setWindowTitle("新增客戶資料")
-            self.groupBox_consume_info.setEnabled(False)
+            self.groupBox_consumption_info.setEnabled(False)
         elif action == EditAction.MODIFY_CUSTOMER_INFO:
             self.setWindowTitle("修改客戶資料")
-            self.groupBox_consume_info.setEnabled(False)
-            self.groupBox_consume_info.hide()
-        elif action == EditAction.CREATE_CONSUME_INFO:
+            self.groupBox_consumption_info.setEnabled(False)
+            self.groupBox_consumption_info.hide()
+        elif action == EditAction.CREATE_CONSUMPTION_INFO:
             self.setWindowTitle("新增消費紀錄")
             self.groupBox_basic_info.setEnabled(False)
             self.groupBox_basic_info.hide()
-        elif action == EditAction.MODIFY_CONSUME_INFO:
+        elif action == EditAction.MODIFY_CONSUMPTION_INFO:
             self.setWindowTitle("修改消費紀錄")
             self.groupBox_basic_info.setEnabled(False)
             self.groupBox_basic_info.hide()
@@ -59,7 +63,7 @@ class CustomerEditWindowController(QtWidgets.QDialog, Ui_Dialog):
         """
         if self._close_event == "cancel":
             if (
-                self._action == EditAction.MODIFY_CONSUME_INFO
+                self._action == EditAction.MODIFY_CONSUMPTION_INFO
                 or self._action == EditAction.MODIFY_CUSTOMER_INFO
             ):
                 reply = QtWidgets.QMessageBox.question(
