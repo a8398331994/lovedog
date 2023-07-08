@@ -3,7 +3,7 @@ from typing import Union
 from uuid import UUID, uuid1
 from datetime import datetime
 from lovedog.utils.exception import PhoneNumberInvalid
-from lovedog.utils.enumeration import Gender, PetType, PetSize
+from lovedog.utils.enumeration import Gender
 
 
 class CustomerInfo:
@@ -19,20 +19,17 @@ class CustomerInfo:
         self._phone = None
         self._customer_name = None
         self._customer_gender = None
-        self._pet_name = None
-        self._pet_type = None
-        self._pet_gender = None
-        self._pet_size = None
-        self._description = None
+        self._address = None
         self._create_time = None
+        self._timestamp = None
 
         # If input kwargs is not dict, use empty dict to instead of
         if not isinstance(kwargs, dict):
             kwargs = dict()
 
         self.uuid: UUID = kwargs.get("uuid", uuid1())
-        self.description: str = kwargs.get("description", "")
         self.create_time: datetime = kwargs.get("create_time", datetime.now())
+        self.timestamp: int = kwargs.get("timestamp", datetime.now())
 
         if "phone" in kwargs:
             self.phone: str = kwargs.get("phone")
@@ -40,14 +37,8 @@ class CustomerInfo:
             self.customer_name: str = kwargs.get("customer_name")
         if "customer_gender" in kwargs:
             self.customer_gender: Gender = kwargs.get("customer_gender")
-        if "pet_name" in kwargs:
-            self.pet_name: str = kwargs.get("pet_name")
-        if "pet_type" in kwargs:
-            self.pet_type: int = kwargs.get("pet_type")
-        if "pet_gender" in kwargs:
-            self.pet_gender: Gender = kwargs.get("pet_gender")
-        if "pet_size" in kwargs:
-            self.pet_size: int = kwargs.get("pet_size")
+        if "address" in kwargs:
+            self.address: Gender = kwargs.get("address")
 
     def __eq__(self, other: CustomerInfo) -> bool:
         """_summary_
@@ -70,12 +61,9 @@ class CustomerInfo:
             self._phone,
             self._customer_name,
             self._customer_gender,
-            self._pet_name,
-            self._pet_type,
-            self._pet_gender,
-            self._pet_size,
-            self._description,
+            self._address,
             self._create_time,
+            self._timestamp,
         ]
 
     @staticmethod
@@ -90,12 +78,9 @@ class CustomerInfo:
             "phone",
             "customer_name",
             "customer_gender",
-            "pet_name",
-            "pet_type",
-            "pet_gender",
-            "pet_size",
-            "description",
+            "address",
             "create_time",
+            "timestamp",
         ]
 
     @property
@@ -149,69 +134,14 @@ class CustomerInfo:
         self._customer_gender = gender.value
 
     @property
-    def pet_name(self) -> str:
-        return self._pet_name
+    def address(self) -> str:
+        return self._address
 
-    @pet_name.setter
-    def pet_name(self, name: str):
-        if not isinstance(name, str):
-            raise TypeError("Input name is invalid.")
-        self._pet_name = name
-
-    @property
-    def pet_type(self) -> PetType:
-        if self._pet_type is None:
-            return None
-        return PetType(self._pet_type)
-
-    @pet_type.setter
-    def pet_type(self, t: Union[int, PetType]):
-        if isinstance(t, int):
-            # If type is not existed, raise ValueError
-            t = PetType(t)
-        elif not isinstance(t, PetType):
-            raise TypeError("Input type is invalid.")
-        self._pet_type = t.value
-
-    @property
-    def pet_gender(self) -> Gender:
-        if self._pet_gender is None:
-            return None
-        return Gender(self._pet_gender)
-
-    @pet_gender.setter
-    def pet_gender(self, gender: Union[Gender, bool]):
-        if isinstance(gender, int):
-            # If gender is not existed, raise ValueError
-            gender = Gender(gender)
-        elif not isinstance(gender, Gender):
-            raise TypeError("Input gender is invalid.")
-        self._pet_gender = gender.value
-
-    @property
-    def pet_size(self) -> PetSize:
-        if self._pet_size is None:
-            return None
-        return PetSize(self._pet_size)
-
-    @pet_size.setter
-    def pet_size(self, size: Union[int, PetSize]):
-        if isinstance(size, int):
-            # If type is not existed, raise ValueError
-            size = PetSize(size)
-        elif not isinstance(size, PetSize):
-            raise TypeError("Input size is not invalid.")
-        self._pet_size = size.value
-
-    @property
-    def description(self) -> str:
-        return self._description
-
-    @description.setter
-    def description(self, des: str):
-        if not isinstance(des, str):
-            raise TypeError("Input des is invalid.")
-        self._description = des
+    @address.setter
+    def address(self, address: str):
+        if not isinstance(address, str):
+            raise TypeError("Input address is invalid.")
+        self._address = address
 
     @property
     def create_time(self) -> datetime:
@@ -227,3 +157,17 @@ class CustomerInfo:
         elif not isinstance(t, datetime):
             raise TypeError("Input datetime is not invalid.")
         self._create_time = t.strftime(self.DATETIME_FORMAT)
+
+    @property
+    def timestamp(self) -> int:
+        if self._timestamp is None:
+            return None
+        return self._timestamp
+
+    @timestamp.setter
+    def timestamp(self, t: Union[int, datetime]):
+        if isinstance(t, datetime):
+            t = t.timestamp()
+        elif not isinstance(t, int):
+            raise TypeError("Input time is not invalid.")
+        self._timestamp = int(t)
