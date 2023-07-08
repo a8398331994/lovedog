@@ -18,6 +18,7 @@ class ConsumptionInfo:
         self._consumption = None
         self._consumption_date = None
         self._description = None
+        self._timestamp = None
 
         # If input kwargs is not dict, use empty dict to instead of
         if not isinstance(kwargs, dict):
@@ -26,6 +27,7 @@ class ConsumptionInfo:
         self.uuid: UUID = kwargs.get("uuid", uuid1())
         self.description: str = kwargs.get("description", "")
         self.consumption_date: datetime = kwargs.get("consumption_date", datetime.now())
+        self.timestamp: int = kwargs.get("timestamp", datetime.now())
 
         if "customer_id" in kwargs:
             self.customer_id: str = kwargs.get("customer_id")
@@ -44,6 +46,7 @@ class ConsumptionInfo:
             self._consumption,
             self._consumption_date,
             self._description,
+            self._timestamp,
         ]
 
     @staticmethod
@@ -59,6 +62,7 @@ class ConsumptionInfo:
             "consumption",
             "consumption_date",
             "description",
+            "timestamp",
         ]
 
     @property
@@ -121,3 +125,17 @@ class ConsumptionInfo:
         if not isinstance(des, str):
             raise TypeError("Input des is invalid.")
         self._description = des
+
+    @property
+    def timestamp(self) -> int:
+        if self._timestamp is None:
+            return None
+        return self._timestamp
+
+    @timestamp.setter
+    def timestamp(self, t: Union[int, datetime]):
+        if isinstance(t, datetime):
+            t = t.timestamp()
+        elif not isinstance(t, int):
+            raise TypeError("Input time is not invalid.")
+        self._timestamp = int(t)
