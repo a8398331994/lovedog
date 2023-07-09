@@ -1,5 +1,6 @@
 from lovedog.model.customer_info import CustomerInfo
 from lovedog.model.consumption_info import ConsumptionInfo
+from lovedog.model.pet_info import PetInfo
 from abc import abstractmethod
 from typing import Any, Iterable
 
@@ -40,4 +41,16 @@ class Cursor:
 class CustomerInfoCursor(Cursor):
     @abstractmethod
     def __iter__(self) -> Iterable[CustomerInfo]:
+        pass
+
+
+class PetInfoCursor(Cursor):
+    @abstractmethod
+    def __iter__(self) -> Iterable[PetInfo]:
+        pass
+
+
+class ConsumptionInfoCursor(Cursor):
+    @abstractmethod
+    def __iter__(self) -> Iterable[ConsumptionInfo]:
         pass
