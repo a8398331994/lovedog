@@ -7,6 +7,11 @@ from lovedog.controller.customer_edit_window_controller import (
 import os
 
 
+project_path = os.getcwd()
+delete_icon_path = os.path.join(project_path, "icon", "delete.png")
+modify_icon_path = os.path.join(project_path, "icon", "edit.png")
+
+
 class CustomerItem(QtWidgets.QListWidgetItem):
     def __init__(self):
         """_summary_"""
