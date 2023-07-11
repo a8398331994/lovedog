@@ -158,10 +158,14 @@ class ConsumptionDetailWindowController(QtWidgets.QDialog, Ui_Dialog):
                 self._consumption_info_list = list()
             if action == EditAction.CREATE_CONSUMPTION_INFO:
                 self._consumption_info_list.append(info)
-                self._update_consumption_info_func(info, DatabaseAction.CREATE)
+                self._update_consumption_info_func(
+                    action=DatabaseAction.CREATE, info=info
+                )
             elif action == EditAction.MODIFY_CONSUMPTION_INFO:
                 self._consumption_info_list[row] = info
-                self._update_consumption_info_func(info, DatabaseAction.UPDATE)
+                self._update_consumption_info_func(
+                    action=DatabaseAction.UPDATE, info=info
+                )
             self._render_consumption_info()
         else:
             QtWidgets.QMessageBox.warning(self, "Warning", "資料有不合法")
@@ -238,7 +242,7 @@ class ConsumptionDetailWindowController(QtWidgets.QDialog, Ui_Dialog):
 
         if reply == QtWidgets.QMessageBox.Yes:
             info = self._consumption_info_list.pop(row)
-            self._update_consumption_info_func(info, DatabaseAction.DELETE)
+            self._update_consumption_info_func(action=DatabaseAction.DELETE, info=info)
             self._render_consumption_info()
 
     def _render_pet_info(self):

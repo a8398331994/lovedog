@@ -121,8 +121,9 @@ class InfoEditWindowController(QtWidgets.QDialog, Ui_Dialog):
                 )
                 if self._update_customer_info_func is not None:
                     self._update_customer_info_func(
-                        customer_info, DatabaseAction.CREATE
+                        action=DatabaseAction.CREATE, info=customer_info
                     )
+                    QtWidgets.QMessageBox.warning(self, "Warning", "新增成功")
             else:
                 return
         else:
@@ -144,7 +145,7 @@ class InfoEditWindowController(QtWidgets.QDialog, Ui_Dialog):
                 self.set_customer_info(customer_info)
                 if self._update_customer_info_func is not None:
                     self._update_customer_info_func(
-                        customer_info, DatabaseAction.UPDATE
+                        action=DatabaseAction.UPDATE, info=customer_info
                     )
             else:
                 return
@@ -243,10 +244,10 @@ class InfoEditWindowController(QtWidgets.QDialog, Ui_Dialog):
                 self._pet_info_list = list()
             if action == PetEditAction.CREATE_PET_INFO:
                 self._pet_info_list.append(info)
-                self._update_pet_info_func(info, DatabaseAction.CREATE)
+                self._update_pet_info_func(action=DatabaseAction.CREATE, info=info)
             elif action == PetEditAction.MODIFY_PET_INFO:
                 self._pet_info_list[row] = info
-                self._update_pet_info_func(info, DatabaseAction.UPDATE)
+                self._update_pet_info_func(action=DatabaseAction.UPDATE, info=info)
             self._render_pet_info()
         else:
             QtWidgets.QMessageBox.warning(self, "Warning", "資料有不合法")
@@ -269,7 +270,7 @@ class InfoEditWindowController(QtWidgets.QDialog, Ui_Dialog):
 
         if reply == QtWidgets.QMessageBox.Yes:
             info = self._pet_info_list.pop(row)
-            self._update_pet_info_func(info, DatabaseAction.DELETE)
+            self._update_pet_info_func(action=DatabaseAction.DELETE, info=info)
             self._render_pet_info()
 
     def _init_table_widget(self):
