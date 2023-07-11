@@ -26,7 +26,7 @@ class ConsumptionInfo:
 
         self.uuid: UUID = kwargs.get("uuid", uuid1())
         self.description: str = kwargs.get("description", "")
-        self.consumption_date: datetime = kwargs.get("consumption_date", datetime.now())
+        self.consumption_date: int = kwargs.get("consumption_date", datetime.now())
         self.timestamp: int = kwargs.get("timestamp", datetime.now())
 
         if "customer_id" in kwargs:
@@ -105,16 +105,18 @@ class ConsumptionInfo:
     def consumption_date(self) -> datetime:
         if self._consumption_date is None:
             return None
-        return datetime.strptime(self._consumption_date, self.DATETIME_FORMAT)
+        return datetime.fromtimestamp(self._consumption_date)
 
     @consumption_date.setter
-    def consumption_date(self, t: Union[str, datetime]):
+    def consumption_date(self, t: Union[str, int, datetime]):
         if isinstance(t, str):
             # If datetime is not existed, raise ValueError
             t = datetime.strptime(t, self.DATETIME_FORMAT)
+        elif isinstance(t, int):
+            t = datetime.fromtimestamp(t)
         elif not isinstance(t, datetime):
             raise TypeError("Input datetime is not invalid.")
-        self._consumption_date = t.strftime(self.DATETIME_FORMAT)
+        self._consumption_date = int(t.timestamp())
 
     @property
     def description(self) -> str:

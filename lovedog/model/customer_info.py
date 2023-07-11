@@ -147,16 +147,18 @@ class CustomerInfo:
     def create_time(self) -> datetime:
         if self._create_time is None:
             return None
-        return datetime.strptime(self._create_time, self.DATETIME_FORMAT)
+        return datetime.fromtimestamp(self._create_time)
 
     @create_time.setter
-    def create_time(self, t: Union[str, datetime]):
+    def create_time(self, t: Union[str, int, datetime]):
         if isinstance(t, str):
             # If datetime is not existed, raise ValueError
             t = datetime.strptime(t, self.DATETIME_FORMAT)
+        elif isinstance(t, int):
+            t = datetime.fromtimestamp(t)
         elif not isinstance(t, datetime):
             raise TypeError("Input datetime is not invalid.")
-        self._create_time = t.strftime(self.DATETIME_FORMAT)
+        self._create_time = int(t.timestamp())
 
     @property
     def timestamp(self) -> int:
