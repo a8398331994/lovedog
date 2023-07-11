@@ -7,7 +7,7 @@ from typing import Any, Iterable
 
 class Cursor:
     @abstractmethod
-    def __init__(self, cursor=None):
+    def __init__(self, cursor=None, *args, **kwargs):
         """_summary_
 
         Args:

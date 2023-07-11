@@ -11,8 +11,17 @@ import sqlite3
 
 
 class CustomerInfoSqliteCursor(CustomerInfoCursor):
-    def __init__(self, cursor: sqlite3.Cursor = None):
-        self.base_cursor = cursor
+    def __init__(self, cursor: sqlite3.Cursor = None, *args, **kwargs):
+        self.base_cursor: sqlite3.Cursor = cursor
+        self._data_cnt = kwargs.get("data_cnt", 0)
+
+    def __len__(self) -> int:
+        """_summary_
+
+        Returns:
+            int: _description_
+        """
+        return self._data_cnt
 
     def __iter__(self) -> Iterable[CustomerInfo]:
         """_summary_
@@ -24,6 +33,20 @@ class CustomerInfoSqliteCursor(CustomerInfoCursor):
         for vals in self.base_cursor.fetchall():
             kwargs = {key: val for key, val in zip(keys, vals)}
             yield CustomerInfo(kwargs)
+
+    def to_list(self) -> list:
+        """_summary_
+
+        Returns:
+            list: _description_
+        """
+        res = list()
+        keys = CustomerInfo.keys()
+        for vals in self.base_cursor.fetchall():
+            kwargs = {key: val for key, val in zip(keys, vals)}
+            res.append(CustomerInfo(kwargs))
+
+        return res
 
     def __del__(self):
         """_summary_"""
@@ -38,8 +61,17 @@ class CustomerInfoSqliteCursor(CustomerInfoCursor):
 
 
 class PetInfoSqliteCursor(PetInfoCursor):
-    def __init__(self, cursor: sqlite3.Cursor = None):
+    def __init__(self, cursor: sqlite3.Cursor = None, *args, **kwargs):
         self.base_cursor = cursor
+        self._data_cnt = kwargs.get("data_cnt", 0)
+
+    def __len__(self) -> int:
+        """_summary_
+
+        Returns:
+            int: _description_
+        """
+        return self._data_cnt
 
     def __iter__(self) -> Iterable[PetInfo]:
         """_summary_
@@ -79,8 +111,17 @@ class PetInfoSqliteCursor(PetInfoCursor):
 
 
 class ConsumptionInfoSqliteCursor(ConsumptionInfoCursor):
-    def __init__(self, cursor: sqlite3.Cursor = None):
+    def __init__(self, cursor: sqlite3.Cursor = None, *args, **kwargs):
         self.base_cursor = cursor
+        self._data_cnt = kwargs.get("data_cnt", 0)
+
+    def __len__(self) -> int:
+        """_summary_
+
+        Returns:
+            int: _description_
+        """
+        return self._data_cnt
 
     def __iter__(self) -> Iterable[ConsumptionInfo]:
         """_summary_
