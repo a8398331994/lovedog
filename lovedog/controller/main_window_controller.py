@@ -14,8 +14,13 @@ from lovedog.database.sqlite import LoveDogSqliteDB
 from lovedog.utils.enumeration import DatabaseAction
 from lovedog.database.cursor.sqlite import PetInfoSqliteCursor
 from lovedog.setting import Setting
+from lovedog.database.cursor.sqlite import ConsumptionInfoSqliteCursor
 
+from dateutil import relativedelta
+
+import datetime
 import os
+import csv
 
 
 class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
@@ -36,12 +41,25 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
             self._screen_width * self.FIT_WINDOW_WIDTH_RATIO,
             self._screen_height * self.FIT_WINDOW_HEIGHT_RATIO,
         )
+        self.setFixedSize(self.width(), self.height())
 
         self._setting = setting
         self._database = None
         self._connect_database()
 
-        self._customer_list = CustomerList()
+        self._customer_list = CustomerList(
+            None,
+            self._customer_info_change_func,
+            self._pet_info_change_func,
+            self._consumption_info_change_func,
+            self._get_pet_info_func,
+            self._get_consumption_info_func,
+        )
+        self._customer_list.set_current_screen_size(
+            self._screen_width, self._screen_height
+        )
+        self._customer_list.set_execute_query_customer_func(self._execute_query)
+
         self.verticalLayout_search.addWidget(self._customer_list)
 
         self.pushButton_create_customer = QtWidgets.QPushButton()
@@ -52,8 +70,18 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
 
         self.pushButton_search.clicked.connect(self._execute_query)
         self.lineEdit_query.returnPressed.connect(self._execute_query)
+        self.tabWidget.currentChanged.connect(self._tab_change_event)
+
+        self.pushButton_export_daily_report.clicked.connect(
+            lambda: self._export_report("daily")
+        )
+        self.pushButton_export_monthly_report.clicked.connect(
+            lambda: self._export_report("monthly")
+        )
 
         self.statusBar = self.statusBar()
+
+        self._execute_query()
 
     def create_customer_event(self):
         """_summary_"""
@@ -75,7 +103,13 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
 
             self.statusBar.showMessage("新增客戶資料成功")
 
-    def _customer_info_change_func(self, info: CustomerInfo, action: DatabaseAction):
+    def _customer_info_change_func(
+        self,
+        action: DatabaseAction,
+        query: dict = dict(),
+        updated: dict = dict(),
+        info: CustomerInfo = None,
+    ):
         """_summary_
 
         Args:
@@ -85,9 +119,19 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
         if action == DatabaseAction.CREATE:
             self._database.insert_customer_info(info)
         elif action == DatabaseAction.UPDATE:
-            self._database.update_customer_info(updated_customer_info=info)
+            self._database.update_customer_info(
+                query=query, updated=updated, updated_customer_info=info
+            )
+        elif action == DatabaseAction.DELETE:
+            self._database.delete_customer_info(query=query, delete_customer_info=info)
 
-    def _pet_info_change_func(self, info: PetInfo, action: DatabaseAction):
+    def _pet_info_change_func(
+        self,
+        action: DatabaseAction,
+        query: dict = dict(),
+        updated: dict = dict(),
+        info: PetInfo = None,
+    ):
         """_summary_
 
         Args:
@@ -97,12 +141,16 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
         if action == DatabaseAction.CREATE:
             self._database.insert_pet_info(info)
         elif action == DatabaseAction.UPDATE:
-            self._database.update_pet_info(pet_info=info)
+            self._database.update_pet_info(query=query, updated=updated, pet_info=info)
         elif action == DatabaseAction.DELETE:
-            self._database.delete_pet_info(pet_info=info)
+            self._database.delete_pet_info(query=query, pet_info=info)
 
     def _consumption_info_change_func(
-        self, info: ConsumptionInfo, action: DatabaseAction
+        self,
+        action: DatabaseAction,
+        query: dict = dict(),
+        updated: dict = dict(),
+        info: ConsumptionInfo = None,
     ):
         """_summary_
 
@@ -113,27 +161,35 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
         if action == DatabaseAction.CREATE:
             self._database.insert_consumption_detail(info)
         elif action == DatabaseAction.UPDATE:
-            self._database.update_consumption_detail(consumption_info=info)
+            self._database.update_consumption_detail(
+                query=query, updated=updated, consumption_info=info
+            )
         elif action == DatabaseAction.DELETE:
-            self._database.delete_consumption_detail(consumption_info=info)
+            self._database.delete_consumption_detail(query=query, consumption_info=info)
 
-    def _get_pet_info_func(self, customer_info: CustomerInfo) -> PetInfoSqliteCursor:
+    def _get_pet_info_func(
+        self, query: dict = dict(), customer_info: CustomerInfo = None
+    ) -> PetInfoSqliteCursor:
         """_summary_
 
         Args:
             customer_info (CustomerInfo): _description_
         """
-        cursor = self._database.find_pet_info(customer_info=customer_info)
+        cursor = self._database.find_pet_info(query=query, customer_info=customer_info)
 
         return cursor
 
-    def _get_consumption_info_func(self, customer_info: CustomerInfo):
+    def _get_consumption_info_func(
+        self, query: dict = dict(), customer_info: CustomerInfo = None
+    ):
         """_summary_
 
         Args:
             customer_info (CustomerInfo): _description_
         """
-        cursor = self._database.find_consumption_detail(customer_info=customer_info)
+        cursor = self._database.find_consumption_detail(
+            query=query, customer_info=customer_info
+        )
 
         return cursor
 
@@ -142,32 +198,128 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
         SEARCH_COMBOBOX_TABLE = {0: "phone", 1: "customer_name", 2: "pet_name"}
         search_index = self.comboBox_search_type.currentIndex()
 
-        self._customer_list.clear()
         query_key = SEARCH_COMBOBOX_TABLE[search_index]
         query_val = self.lineEdit_query.text()
+
         try:
-            cursor = self._database.find_customer_info({query_key: query_val})
+            # If empty, query all
+            if query_val == "":
+                cursor = self._database.find_customer_info({})
+            else:
+                cursor = self._database.find_customer_info({query_key: query_val})
         except:
             cursor = []
 
-        search_cnt = 0
-        for info in cursor:
-            customer_item = CustomerItem(
-                info,
-                self._customer_info_change_func,
-                self._pet_info_change_func,
-                self._consumption_info_change_func,
-                self._get_pet_info_func,
-                self._get_consumption_info_func,
-            )
-            customer_item.set_current_screen_size(
-                self._screen_width, self._screen_height
-            )
-            customer_item.set_execute_query_customer_func(self._execute_query)
-            self._customer_list.add_customer_item(customer_item)
-            search_cnt += 1
-
+        self._customer_list.set_customer_cursor(cursor)
+        search_cnt = len(cursor)
         self.statusBar.showMessage(f"共收尋到{search_cnt}個結果")
+
+    def _tab_change_event(self, index: int):
+        """_summary_
+
+        Args:
+            index (_type_): _description_
+        """
+        # if tab change to income page
+        if index == 1:
+            today = datetime.datetime.strptime(
+                datetime.datetime.today().strftime("%Y%m%d"), "%Y%m%d"
+            )
+
+            today_timestamp = int(today.timestamp())
+            tomorrow_timestamp = int((today + datetime.timedelta(days=1)).timestamp())
+            cursor = self._database.execute(
+                request=f"""SELECT * FROM {self._database.CONSUMPTION_INFO_TABLE_NAME} WHERE consumption_date BETWEEN {today_timestamp} AND {tomorrow_timestamp}"""
+            )
+            cursor = ConsumptionInfoSqliteCursor(cursor)
+
+            total_income = 0
+            total_consumption_cnt = 0
+
+            for info in cursor:
+                total_income += info.consumption
+                total_consumption_cnt += 1
+
+            self.lineEdit_income.setText(f"{total_income}")
+            self.lineEdit_consumption_count.setText(f"{total_consumption_cnt}")
+
+    def _export_report(self, report_type: str):
+        """_summary_
+
+        Args:
+            report_type (str): _description_
+        """
+        date = datetime.datetime.today().strftime("%Y_%m_%d")
+        filename = "日結報表" if report_type == "daily" else "月結報表"
+        report_output_file_name = f"{date}_{filename}.csv"
+
+        file_filter = "Data File (*.csv)"
+        save_file_path, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self,
+            caption="輸出報表",
+            directory=report_output_file_name,
+            filter=file_filter,
+            initialFilter=file_filter,
+        )
+
+        if save_file_path == "":
+            return
+
+        query_start = None
+        query_end = None
+        if report_type == "daily":
+            today = datetime.datetime.strptime(
+                datetime.datetime.today().strftime("%Y%m%d"), "%Y%m%d"
+            )
+            query_start = int(today.timestamp())
+            query_end = int((today + datetime.timedelta(days=1)).timestamp())
+        elif report_type == "monthly":
+            current_month = datetime.datetime.strptime(
+                datetime.datetime.today().strftime("%Y%m"), "%Y%m"
+            )
+            query_start = int(current_month.timestamp())
+            query_end = int(
+                (current_month + relativedelta.relativedelta(months=1)).timestamp()
+            )
+
+        cursor = self._database.execute(
+            request=f"""SELECT * FROM {self._database.CONSUMPTION_INFO_TABLE_NAME} WHERE consumption_date BETWEEN {query_start} AND {query_end}"""
+        )
+        cursor = ConsumptionInfoSqliteCursor(cursor)
+
+        customer_table = dict()
+        row_data = list()
+        for info in cursor:
+            customer_info = None
+            if info.customer_id not in customer_table:
+                cursor = self._database.find_customer_info({"uuid": info.customer_id})
+                if len(cursor) == 0:
+                    continue
+                customer_info = cursor.to_list()[0]
+                customer_table[info.customer_id] = customer_info
+            else:
+                customer_info = customer_table[info.customer_id]
+
+            row_data.append(
+                [
+                    "{}-{}".format(customer_info.phone[:4], customer_info.phone[4:]),
+                    customer_info.customer_name,
+                    info.consumption,
+                    info.consumption_date.strftime("%m/%d %H:%M"),
+                    info.description,
+                ]
+            )
+
+        row_data.sort(key=lambda x: x[3])
+        header = ["電話", "顧客姓名", "消費金額", "消費日期", "備註"]
+
+        with open(save_file_path, "w", encoding="utf-8-sig", newline="") as f:
+            csv_writer = csv.writer(f)
+            csv_writer.writerow(header)
+            for row in row_data:
+                csv_writer.writerow(row)
+
+        self.statusBar.showMessage("輸出報表成功")
 
     def _connect_database(self):
         """_summary_"""
