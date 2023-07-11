@@ -111,7 +111,7 @@ class CustomerItem(QtWidgets.QListWidgetItem):
         customer_name_with_gender = f"{customer_info.customer_name}-{gender}"
         self.label_customer_name.setText(customer_name_with_gender)
 
-        pet_info_list = get_pet_info_func(customer_info).to_list()
+        pet_info_list = get_pet_info_func(customer_info=customer_info).to_list()
         pet_name_list = [info.name for info in pet_info_list]
         pet_name_list = ",".join(pet_name_list)
         self.label_pet_name.setText(pet_name_list)
@@ -124,7 +124,7 @@ class CustomerItem(QtWidgets.QListWidgetItem):
         Returns:
             _type_: _description_
         """
-        cursor = self._get_pet_info_func(self._customer_info)
+        cursor = self._get_pet_info_func(customer_info=self._customer_info)
         pet_info_list = cursor.to_list()
 
         customer_edit = InfoEditWindowController(
@@ -148,15 +148,36 @@ class CustomerItem(QtWidgets.QListWidgetItem):
         Returns:
             _type_: _description_
         """
+        reply = QtWidgets.QMessageBox.question(
+            None,
+            "注意",
+            "確定刪除此客戶資訊? (此刪除將包含寵物資料及消費紀錄)",
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
+            QtWidgets.QMessageBox.No,
+        )
+        if reply == QtWidgets.QMessageBox.Yes:
+            self._update_consumption_info_func(
+                action=DatabaseAction.DELETE,
+                query={"customer_id": self._customer_info.uuid},
+            )
+            self._update_pet_info_func(
+                action=DatabaseAction.DELETE,
+                query={"customer_id": self._customer_info.uuid},
+            )
+            self._update_customer_info_func(
+                action=DatabaseAction.DELETE, info=self._customer_info
+            )
 
         if self._execute_query_customer_func is not None:
             self._execute_query_customer_func()
 
     def show_consumption_detail(self):
         """_summary_"""
-        pet_info_list = self._get_pet_info_func(self._customer_info).to_list()
+        pet_info_list = self._get_pet_info_func(
+            customer_info=self._customer_info
+        ).to_list()
         consumption_detail_list = self._get_consumption_info_func(
-            self._customer_info
+            customer_info=self._customer_info
         ).to_list()
 
         consumption_detail = ConsumptionDetailWindowController(
