@@ -16,39 +16,138 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <layout class="QVBoxLayout" name="verticalLayout_search">
+     <layout class="QVBoxLayout" name="verticalLayout_2">
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,3,1">
-        <item>
-         <widget class="QComboBox" name="comboBox_search_type">
+       <widget class="QTabWidget" name="tabWidget">
+        <property name="currentIndex">
+         <number>0</number>
+        </property>
+        <widget class="QWidget" name="tab">
+         <attribute name="title">
+          <string>客戶維護</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="verticalLayout_3">
           <item>
-           <property name="text">
-            <string>電話</string>
-           </property>
+           <layout class="QVBoxLayout" name="verticalLayout_search">
+            <item>
+             <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,3,1">
+              <item>
+               <widget class="QComboBox" name="comboBox_search_type">
+                <item>
+                 <property name="text">
+                  <string>電話</string>
+                 </property>
+                </item>
+                <item>
+                 <property name="text">
+                  <string>姓名</string>
+                 </property>
+                </item>
+                <item>
+                 <property name="text">
+                  <string>寵物姓名</string>
+                 </property>
+                </item>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLineEdit" name="lineEdit_query"/>
+              </item>
+              <item>
+               <widget class="QPushButton" name="pushButton_search">
+                <property name="text">
+                 <string>查詢</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </item>
+           </layout>
           </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="tab_2">
+         <attribute name="title">
+          <string>收支報表</string>
+         </attribute>
+         <layout class="QVBoxLayout" name="verticalLayout_5">
           <item>
-           <property name="text">
-            <string>姓名</string>
-           </property>
+           <layout class="QVBoxLayout" name="verticalLayout_4" stretch="1,3">
+            <item>
+             <widget class="QGroupBox" name="groupBox">
+              <property name="title">
+               <string>收支總覽</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_7">
+               <item>
+                <layout class="QVBoxLayout" name="verticalLayout_6">
+                 <item>
+                  <layout class="QFormLayout" name="formLayout">
+                   <item row="1" column="0">
+                    <widget class="QLabel" name="label_4">
+                     <property name="text">
+                      <string>今日收入總額</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="1" column="1">
+                    <widget class="QLineEdit" name="lineEdit_income">
+                     <property name="readOnly">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="0">
+                    <widget class="QLabel" name="label_5">
+                     <property name="text">
+                      <string>今日消費計數</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item row="2" column="1">
+                    <widget class="QLineEdit" name="lineEdit_consumption_count">
+                     <property name="readOnly">
+                      <bool>true</bool>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                 <item>
+                  <layout class="QHBoxLayout" name="horizontalLayout_2">
+                   <item>
+                    <widget class="QPushButton" name="pushButton_export_daily_report">
+                     <property name="text">
+                      <string>輸出日結報表</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="pushButton_export_monthly_report">
+                     <property name="text">
+                      <string>輸出月結報表</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="label">
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
-          <item>
-           <property name="text">
-            <string>寵物姓名</string>
-           </property>
-          </item>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLineEdit" name="lineEdit_query"/>
-        </item>
-        <item>
-         <widget class="QPushButton" name="pushButton_search">
-          <property name="text">
-           <string>查詢</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
+         </layout>
+        </widget>
+       </widget>
       </item>
      </layout>
     </item>
