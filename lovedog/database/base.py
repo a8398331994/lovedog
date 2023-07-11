@@ -23,6 +23,10 @@ class LoveDogDB:
         """_summary_"""
 
     @abstractmethod
+    def execute(self, *args, **kwargs) -> Any:
+        """_summary_"""
+
+    @abstractmethod
     def find_customer_info(self, query: dict, **kwargs) -> CustomerInfoCursor:
         """_summary_
 

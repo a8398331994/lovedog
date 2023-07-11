@@ -44,6 +44,15 @@ class LoveDogSqliteDB(LoveDogDB):
         if self._connection is not None:
             self._connection.close()
 
+    def execute(self, *args, **kwargs):
+        """_summary_"""
+        request = kwargs.get("request", None)
+
+        if (request is not None) and (isinstance(request, str)):
+            cursor = self._connection.execute(request)
+            return cursor
+        return None
+
     def find_customer_info(self, query: dict, **kwargs) -> CustomerInfoSqliteCursor:
         """_summary_
 
@@ -65,10 +74,15 @@ class LoveDogSqliteDB(LoveDogDB):
                 query_condition += condition
 
         sqlite_select_request += query_condition
+        sqlite_select_cnt_request = sqlite_select_request.replace(
+            "SELECT *", "SELECT count(*)"
+        )
         self.logger.debug(f"Select data request:{sqlite_select_request}")
+        self.logger.debug(f"Select data cnt request:{sqlite_select_cnt_request}")
         cursor = self._connection.execute(sqlite_select_request)
+        cnt = self._connection.execute(sqlite_select_cnt_request).fetchone()[0]
 
-        return CustomerInfoSqliteCursor(cursor)
+        return CustomerInfoSqliteCursor(cursor, data_cnt=cnt)
 
     def insert_customer_info(self, insert_customer_info: CustomerInfo, **kwargs) -> int:
         """_summary_
@@ -473,7 +487,7 @@ class LoveDogSqliteDB(LoveDogDB):
                 {customer_info_header[2]}       TEXT                NOT NULL,
                 {customer_info_header[3]}       INT                 NOT NULL,
                 {customer_info_header[4]}       TEXT                NOT NULL,
-                {customer_info_header[5]}       TEXT                NOT NULL,
+                {customer_info_header[5]}       INT                NOT NULL,
                 {customer_info_header[6]}       INT                 NOT NULL
             );"""
         )
@@ -500,7 +514,7 @@ class LoveDogSqliteDB(LoveDogDB):
                 {consumption_info_header[0]}       TEXT PRIMARY KEY    NOT NULL,
                 {consumption_info_header[1]}       TEXT                NOT NULL,
                 {consumption_info_header[2]}       INT                 NOT NULL,
-                {consumption_info_header[3]}       TEXT                NOT NULL,
+                {consumption_info_header[3]}       INT                 NOT NULL,
                 {consumption_info_header[4]}       TEXT                        ,
                 {consumption_info_header[5]}       INT                 NOT NULL
             );"""
