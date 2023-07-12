@@ -21,6 +21,8 @@ from dateutil import relativedelta
 import datetime
 import os
 import csv
+import glob
+import shutil
 
 
 class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
@@ -324,12 +326,45 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
     def _connect_database(self):
         """_summary_"""
 
-        if not os.path.exists(self._setting._db_path):
-            os.mkdir(self._setting._db_path)
+        if not os.path.exists(self._setting.db_path):
+            os.mkdir(self._setting.db_path)
 
-        db_file_path = os.path.join(self._setting._db_path, self._setting._db_name)
+        self._check_and_backup_database()
+
+        db_file_path = os.path.join(self._setting.db_path, self._setting.db_name)
         self._database = LoveDogSqliteDB(db_file_path)
         self._database.connect()
+
+    def _check_and_backup_database(self):
+        """_summary_"""
+        db_file_path = os.path.join(self._setting.db_path, self._setting.db_name)
+        if not os.path.exists(db_file_path):
+            return
+
+        today = datetime.datetime.now()
+        previous_backup_date = datetime.datetime.strptime(
+            self._setting.db_previous_backup_time, self._setting.DATETIME_FORMAT
+        )
+
+        diff = today - previous_backup_date
+        if diff.days > self._setting.db_backup_frequency_day:
+            db_file_backup_path = (
+                db_file_path
+                + f".{datetime.datetime.now().strftime(self._setting.DATETIME_FORMAT)}.backup"
+            )
+
+            shutil.copy(db_file_path, db_file_backup_path)
+            backup_file_list = glob.glob(
+                os.path.join(self._setting.db_path, "*.backup")
+            )
+            backup_file_list.sort(key=lambda x: os.path.getmtime(x))
+            if len(backup_file_list) > self._setting.db_backup_max_cnt:
+                os.remove(backup_file_list[0])
+
+            self._setting.db_previous_backup_time = today.strftime(
+                self._setting.DATETIME_FORMAT
+            )
+            self._setting.dump()
 
     def closeEvent(self, event):
         """_summary_
