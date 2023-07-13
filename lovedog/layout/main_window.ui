@@ -43,11 +43,6 @@
                   <string>姓名</string>
                  </property>
                 </item>
-                <item>
-                 <property name="text">
-                  <string>寵物姓名</string>
-                 </property>
-                </item>
                </widget>
               </item>
               <item>
