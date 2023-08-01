@@ -5,6 +5,7 @@ from lovedog.controller.info_edit_window_controller import (
     InfoEditWindowController,
     EditAction,
 )
+from lovedog.controller.select_date_window_controller import SelectDateWindowController
 from lovedog.widget.customer_item import CustomerItem
 from lovedog.widget.customer_list import CustomerList
 from lovedog.model.customer_info import CustomerInfo
@@ -251,9 +252,20 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
         Args:
             report_type (str): _description_
         """
-        date = datetime.datetime.today().strftime("%Y_%m_%d")
+        select_date_window = SelectDateWindowController(
+            self._screen_width, self._screen_height
+        )
+        select_date_window.setWindowTitle("選擇輸出日期")
+        select_date_window.exec()
+
+        if select_date_window.close_event == SelectDateWindowController.CANCEL:
+            return
+
+        selected_date = select_date_window.get_selected_date()
+        output_date = selected_date.strftime("%Y_%m_%d")
+
         filename = "日結報表" if report_type == "daily" else "月結報表"
-        report_output_file_name = f"{date}_{filename}.csv"
+        report_output_file_name = f"{output_date}_{filename}.csv"
 
         file_filter = "Data File (*.csv)"
         save_file_path, _ = QtWidgets.QFileDialog.getSaveFileName(
@@ -271,13 +283,13 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
         query_end = None
         if report_type == "daily":
             today = datetime.datetime.strptime(
-                datetime.datetime.today().strftime("%Y%m%d"), "%Y%m%d"
+                selected_date.strftime("%Y%m%d"), "%Y%m%d"
             )
             query_start = int(today.timestamp())
             query_end = int((today + datetime.timedelta(days=1)).timestamp())
         elif report_type == "monthly":
             current_month = datetime.datetime.strptime(
-                datetime.datetime.today().strftime("%Y%m"), "%Y%m"
+                selected_date.strftime("%Y%m"), "%Y%m"
             )
             query_start = int(current_month.timestamp())
             query_end = int(
