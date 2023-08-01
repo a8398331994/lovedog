@@ -1,8 +1,10 @@
 from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtCore import Qt
+from typing import Union, Iterable
 
 from lovedog.widget.customer_item import CustomerItem
 from lovedog.database.cursor.base import CustomerInfoCursor
+from lovedog.model.customer_info import CustomerInfo
 
 
 class CustomerList(QtWidgets.QListWidget):
@@ -68,11 +70,16 @@ class CustomerList(QtWidgets.QListWidget):
         self.addItem(item)
         self.setItemWidget(item, item.widget)
 
-    def set_customer_cursor(self, cursor: CustomerInfoCursor):
+    def set_customer_cursor(
+        self, cursor: Union[CustomerInfoCursor, Iterable[CustomerInfo]]
+    ):
         """_summary_
 
         Args:
-            cursor (CustomerInfoCursor): _description_
+            cursor (Union[CustomerInfoCursor, Iterable[CustomerInfo]]): _description_
+
+        Yields:
+            _type_: _description_
         """
 
         self.clear()

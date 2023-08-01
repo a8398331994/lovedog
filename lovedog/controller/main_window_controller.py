@@ -198,7 +198,7 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def _execute_query(self):
         """_summary_"""
-        SEARCH_COMBOBOX_TABLE = {0: "phone", 1: "customer_name", 2: "pet_name"}
+        SEARCH_COMBOBOX_TABLE = {0: "phone", 1: "customer_name", 2: "name"}
         search_index = self.comboBox_search_type.currentIndex()
 
         query_key = SEARCH_COMBOBOX_TABLE[search_index]
@@ -209,7 +209,18 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
             if query_val == "":
                 cursor = self._database.find_customer_info({})
             else:
-                cursor = self._database.find_customer_info({query_key: query_val})
+                if query_key == "name":
+                    pet_cursor = self._database.find_pet_info({query_key: query_val})
+                    customer_info_list = []
+                    for pet_info in pet_cursor:
+                        customer_info_list.extend(
+                            self._database.find_customer_info(
+                                {"uuid": pet_info.customer_id}
+                            ).to_list()
+                        )
+                    cursor = customer_info_list
+                else:
+                    cursor = self._database.find_customer_info({query_key: query_val})
         except:
             cursor = []
 
