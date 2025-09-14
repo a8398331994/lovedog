@@ -269,8 +269,8 @@ class ConsumptionDetailWindowController(QtWidgets.QDialog, Ui_Dialog):
             pet_breed_item = QtWidgets.QTableWidgetItem(info.breed)
             pet_gender_item = QtWidgets.QTableWidgetItem(
                 change_enum_to_chinese_label(info.gender)
-            )
-            pet_age_item = QtWidgets.QTableWidgetItem(str(info.age))
+            )   
+            pet_age_item = QtWidgets.QTableWidgetItem(info.age)
             pet_fixed_item = QtWidgets.QTableWidgetItem(
                 change_enum_to_chinese_label(info.fixed)
             )

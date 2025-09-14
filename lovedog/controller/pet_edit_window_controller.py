@@ -4,8 +4,9 @@ from lovedog.layout.pet_edit_window import Ui_Dialog
 from lovedog.model.customer_info import CustomerInfo
 from lovedog.model.pet_info import PetInfo
 from typing import Tuple, Iterable
-
+import datetime
 import enum
+import logging
 
 
 class EditAction(enum.Enum):
@@ -75,7 +76,11 @@ class PetEditWindowController(QtWidgets.QDialog, Ui_Dialog):
         self.lineEdit_pet_name.setText(pet_info.name)
         self.lineEdit_pet_breed.setText(pet_info.breed)
         self.comboBox_pet_gender.setCurrentIndex(pet_info.gender.value)
-        self.spinBox_pet_age.setValue(pet_info.age)
+        if pet_info.birthday:
+            birthday_datetime = datetime.datetime.fromtimestamp(pet_info.birthday)
+        else:
+            birthday_datetime = datetime.datetime.fromtimestamp(pet_info.timestamp)
+        self.dateEdit_birthday.setDate(QtCore.QDate(birthday_datetime.year, birthday_datetime.month, birthday_datetime.day))
         self.comboBox_pet_fixed.setCurrentIndex(pet_info.fixed.value)
         self.comboBox_pet_type.setCurrentIndex(pet_info.type.value)
         self.lineEdit_pet_description.setText(pet_info.description)
@@ -86,10 +91,11 @@ class PetEditWindowController(QtWidgets.QDialog, Ui_Dialog):
         pet_name = self.lineEdit_pet_name.text()
         pet_breed = self.lineEdit_pet_breed.text()
         pet_gender = self.comboBox_pet_gender.currentIndex()
-        pet_age = self.spinBox_pet_age.value()
         pet_fixed = self.comboBox_pet_fixed.currentIndex()
         pet_type = self.comboBox_pet_type.currentIndex()
         pet_description = self.lineEdit_pet_description.text()
+        birthday_qdate: QtCore.QDate = self.dateEdit_birthday.date()
+        pet_birthday = birthday_qdate.toPyDate()
 
         data_valid = True
         pet_info = self._pet_info
@@ -101,12 +107,12 @@ class PetEditWindowController(QtWidgets.QDialog, Ui_Dialog):
             pet_info.name = pet_name
             pet_info.breed = pet_breed
             pet_info.gender = pet_gender
-            pet_info.age = pet_age
             pet_info.fixed = pet_fixed
             pet_info.type = pet_type
             pet_info.description = pet_description
-
+            pet_info.birthday = pet_birthday
         except Exception as e:
+            logging.warning(e)
             data_valid = False
 
         return data_valid, pet_info
