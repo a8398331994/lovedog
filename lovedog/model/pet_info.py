@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import Union
 from uuid import UUID, uuid1
-from datetime import datetime
+from datetime import datetime, date
 from lovedog.utils.enumeration import Gender, PetType, PetSize, PetFixed
 
 
@@ -17,6 +17,7 @@ class PetInfo:
         self._type = None
         self._description = None
         self._timestamp = None
+        self._birthday = None
 
         # If input kwargs is not dict, use empty dict to instead of
         if not isinstance(kwargs, dict):
@@ -24,7 +25,7 @@ class PetInfo:
 
         self.uuid: UUID = kwargs.get("uuid", uuid1())
         self.description: str = kwargs.get("description", "")
-        self.timestamp: int = kwargs.get("timestamp", datetime.now())
+        self.timestamp: int = kwargs.get("timestamp", int(datetime.now().timestamp()))
 
         if "customer_id" in kwargs:
             self.customer_id: str = kwargs.get("customer_id")
@@ -34,12 +35,12 @@ class PetInfo:
             self.breed: str = kwargs.get("breed")
         if "gender" in kwargs:
             self.gender: Gender = kwargs.get("gender")
-        if "age" in kwargs:
-            self.age: int = kwargs.get("age")
         if "fixed" in kwargs:
             self.fixed: PetFixed = kwargs.get("fixed")
         if "type" in kwargs:
             self.type: PetType = kwargs.get("type")
+        if "birthday" in kwargs:
+            self.birthday: int = kwargs.get("birthday")
 
     def values(self) -> list:
         """_summary_
@@ -53,11 +54,12 @@ class PetInfo:
             self._name,
             self._breed,
             self._gender,
-            self._age,
+            self.age,
             self._fixed,
             self._type,
             self._description,
             self._timestamp,
+            self._birthday
         ]
 
     @staticmethod
@@ -78,6 +80,7 @@ class PetInfo:
             "type",
             "description",
             "timestamp",
+            "birthday"
         ]
 
     @property
@@ -143,13 +146,17 @@ class PetInfo:
 
     @property
     def age(self) -> int:
-        return self._age
+        based_date = datetime.fromtimestamp(self.birthday) if self.birthday else datetime.fromtimestamp(self.timestamp)
+        birthday_delta = datetime.today() - based_date
+        years = birthday_delta.days // 365
+        month = (birthday_delta.days % 365) // 12 
+        pet_age = f"{years}.{month}"
+
+        return pet_age
 
     @age.setter
     def age(self, age: int):
-        if not isinstance(age, int):
-            raise TypeError("Input age is invalid.")
-        self._age = age
+        raise DeprecationWarning("This setter has already deprecated.")
 
     @property
     def fixed(self) -> PetFixed:
@@ -204,3 +211,23 @@ class PetInfo:
         elif not isinstance(t, int):
             raise TypeError("Input time is not invalid.")
         self._timestamp = int(t)
+
+    @property
+    def birthday(self) -> int:
+        if self._birthday is None:
+            return None
+        return self._birthday
+    
+    @birthday.setter
+    def birthday(self, day: Union[int, datetime, date, None]):
+        if isinstance(day, datetime):
+            day = day.timestamp()
+        elif isinstance(day, date):
+            # Convert to datetime
+            dt = datetime.combine(day, datetime.min.time())
+            day = dt.timestamp()
+        elif day is not None and not isinstance(day, int):
+            raise TypeError("Input birthday time is not invalid.")
+        if day is not None and datetime.now().timestamp() < day:
+            raise ValueError("Input birthday time excess than today.")
+        self._birthday = int(day) if day else day
