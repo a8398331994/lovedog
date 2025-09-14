@@ -29,7 +29,7 @@ class CustomerInfo:
 
         self.uuid: UUID = kwargs.get("uuid", uuid1())
         self.create_time: datetime = kwargs.get("create_time", datetime.now())
-        self.timestamp: int = kwargs.get("timestamp", datetime.now())
+        self.timestamp: int = kwargs.get("timestamp", int(datetime.now().timestamp()))
 
         if "phone" in kwargs:
             self.phone: str = kwargs.get("phone")
