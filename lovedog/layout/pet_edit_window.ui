@@ -76,16 +76,12 @@
          <item>
           <widget class="QLabel" name="label_5">
            <property name="text">
-            <string>年齡</string>
+            <string>生日</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QSpinBox" name="spinBox_pet_age">
-           <property name="minimum">
-            <number>1</number>
-           </property>
-          </widget>
+          <widget class="QDateEdit" name="dateEdit_birthday"/>
          </item>
         </layout>
        </item>
