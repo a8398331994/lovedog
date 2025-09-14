@@ -1,6 +1,7 @@
 from lovedog.database.base import LoveDogDB
 import sqlite3
 import os
+import logging
 
 from lovedog.database.cursor.sqlite import (
     CustomerInfoSqliteCursor,
@@ -34,6 +35,8 @@ class LoveDogSqliteDB(LoveDogDB):
             self.logger.info("Connect to sqlite database.")
             if not find_database:
                 self._create_table()
+            else:
+                self._update_column_field()
         # Can't find database, create new one
         except sqlite3.Error as e:
             print(e)
@@ -504,7 +507,8 @@ class LoveDogSqliteDB(LoveDogDB):
                 {pet_info_header[6]}       INT                 NOT NULL,
                 {pet_info_header[7]}       INT                 NOT NULL,
                 {pet_info_header[8]}       TEXT                NOT NULL,
-                {pet_info_header[9]}       INT                 NOT NULL
+                {pet_info_header[9]}       INT                 NOT NULL,
+                {pet_info_header[10]}      INT                 NOT NULL
             );"""
         )
 
@@ -521,3 +525,36 @@ class LoveDogSqliteDB(LoveDogDB):
         )
 
         self._connection.commit()
+
+    def _update_column_field(self):
+        """Update the column if sqlite does not have birthday field 
+        """
+        logging.info("Update column field")
+
+        pet_info_header = PetInfo.keys()
+        birthday_field_name = pet_info_header[-1]
+        birthday_field_existed = self._check_field_exist_in_table(birthday_field_name, self.PET_INFO_TABLE_NAME)
+
+        if not birthday_field_existed:
+            logging.info("Birthday field needs to be updated.")
+            cursor = self._connection.cursor()
+            cursor.execute(f"ALTER TABLE {self.PET_INFO_TABLE_NAME} ADD COLUMN {birthday_field_name} INT")
+
+
+    def _check_field_exist_in_table(self, field_name: str, table_name: str):
+        """_summary_
+
+        Args:
+            field_name (str): _description_
+            table_name (str): _description_
+
+        Returns:
+            _type_: _description_
+        """
+        cursor = self._connection.cursor()
+
+        cursor.execute(f"PRAGMA table_info({table_name})")
+        columns = [row[1] for row in cursor.fetchall()]
+
+        return field_name in columns
+        
