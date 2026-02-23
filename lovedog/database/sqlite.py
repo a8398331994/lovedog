@@ -529,14 +529,14 @@ class LoveDogSqliteDB(LoveDogDB):
     def _update_column_field(self):
         """Update the column if sqlite does not have birthday field 
         """
-        logging.info("Update column field")
+        self.logger.info("Update column field")
 
         pet_info_header = PetInfo.keys()
         birthday_field_name = pet_info_header[-1]
         birthday_field_existed = self._check_field_exist_in_table(birthday_field_name, self.PET_INFO_TABLE_NAME)
 
         if not birthday_field_existed:
-            logging.info("Birthday field needs to be updated.")
+            self.logger.info("Birthday field needs to be updated.")
             cursor = self._connection.cursor()
             cursor.execute(f"ALTER TABLE {self.PET_INFO_TABLE_NAME} ADD COLUMN {birthday_field_name} INT")
 
