@@ -6,9 +6,13 @@ from lovedog.widget.customer_item import CustomerItem
 from lovedog.database.cursor.base import CustomerInfoCursor
 from lovedog.model.customer_info import CustomerInfo
 
+import logging
+
 
 class CustomerList(QtWidgets.QListWidget):
-    RENDER_PER_PATCH_CNT = 10
+    logger = logging.getLogger("CustomerList")
+    RENDER_PER_PATCH_CNT = 20
+    RENDER_CUSTOMER_INFO_SCROLL_BAR_RATIO = 0.10
 
     def __init__(
         self,
@@ -124,30 +128,29 @@ class CustomerList(QtWidgets.QListWidget):
         """_summary_"""
         scroll_val = self._scroll_bar.value()
         scroll_max = self._scroll_bar.maximum()
-        if scroll_val == scroll_max:
+        if scroll_val >= scroll_max * (1 - self.RENDER_CUSTOMER_INFO_SCROLL_BAR_RATIO):
             self._render_customer_item()
 
     def _render_customer_item(self):
         """_summary_"""
         try:
-            while self._scroll_bar.value() == self._scroll_bar.maximum():
-                for _ in range(self.RENDER_PER_PATCH_CNT):
-                    info = next(self._cursor_generator)
-                    customer_item = CustomerItem(
-                        info,
-                        self._update_customer_info_func,
-                        self._update_pet_info_func,
-                        self._update_consumption_info_func,
-                        self._get_pet_info_func,
-                        self._get_consumption_info_func,
-                    )
-                    customer_item.set_current_screen_size(
-                        self._screen_width, self._screen_height
-                    )
-                    customer_item.set_execute_query_customer_func(
-                        self._execute_query_customer_func
-                    )
-                    self.add_customer_item(customer_item)
+            for _ in range(self.RENDER_PER_PATCH_CNT):
+                info = next(self._cursor_generator)
+                customer_item = CustomerItem(
+                    info,
+                    self._update_customer_info_func,
+                    self._update_pet_info_func,
+                    self._update_consumption_info_func,
+                    self._get_pet_info_func,
+                    self._get_consumption_info_func,
+                )
+                customer_item.set_current_screen_size(
+                    self._screen_width, self._screen_height
+                )
+                customer_item.set_execute_query_customer_func(
+                    self._execute_query_customer_func
+                )
+                self.add_customer_item(customer_item)
 
         except StopIteration as e:
             pass
