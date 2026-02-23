@@ -65,6 +65,10 @@ class LoveDogSqliteDB(LoveDogDB):
         Returns:
             CustomerInfoSqliteCursor: _description_
         """
+        _prefix_matching = False
+        if "prefix_matching" in kwargs:
+            _prefix_matching = kwargs["prefix_matching"]
+
         sqlite_select_request = f"""SELECT * FROM {self.CUSTOMER_INFO_TABLE_NAME}"""
         query_condition = ""
         if len(query) > 0:
@@ -73,7 +77,10 @@ class LoveDogSqliteDB(LoveDogDB):
                 condition = ""
                 if idx != 0:
                     condition += " AND"
-                condition += f" {str(key)} = {to_sqlite_str(val)}"
+                if _prefix_matching:
+                    condition += f" {str(key)} LIKE {to_sqlite_str(val, '%')}"
+                else:
+                    condition += f" {str(key)} = {to_sqlite_str(val)}"
                 query_condition += condition
 
         sqlite_select_request += query_condition
@@ -207,6 +214,10 @@ class LoveDogSqliteDB(LoveDogDB):
         Returns:
             PetInfoSqliteCursor: _description_
         """
+        _prefix_matching = False
+        if "prefix_matching" in kwargs:
+            _prefix_matching = kwargs["prefix_matching"]
+
         sqlite_select_request = f"""SELECT * FROM {self.PET_INFO_TABLE_NAME}"""
         query_condition = ""
         if customer_info is not None:
@@ -219,7 +230,10 @@ class LoveDogSqliteDB(LoveDogDB):
                 condition = ""
                 if idx != 0:
                     condition += " AND"
-                condition += f" {str(key)} = {to_sqlite_str(val)}"
+                if _prefix_matching:
+                    condition += f" {str(key)} LIKE {to_sqlite_str(val, '%')}"
+                else:
+                    condition += f" {str(key)} = {to_sqlite_str(val)}"
                 query_condition += condition
         else:
             return

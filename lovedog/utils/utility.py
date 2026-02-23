@@ -1,7 +1,7 @@
 from typing import Union
 
 
-def to_sqlite_str(input: Union[str, int, None]) -> Union[str, int]:
+def to_sqlite_str(input: Union[str, int, None], suffix: str = None) -> str:
     """_summary_
 
     Args:
@@ -10,9 +10,11 @@ def to_sqlite_str(input: Union[str, int, None]) -> Union[str, int]:
     Returns:
         Union[str, int]: _description_
     """
+    _suffix = suffix if suffix else ""
+
     if input is None:
-        return f"NULL"
+        return "NULL"
     if isinstance(input, int):
-        return f"{input}"
+        return f"{input}{_suffix}"
     if isinstance(input, str):
-        return f"'{input}'"
+        return f"'{input}{_suffix}'"

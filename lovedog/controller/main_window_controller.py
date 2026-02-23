@@ -210,9 +210,15 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
                 cursor = self._database.find_customer_info({})
             else:
                 if query_key == "name":
-                    pet_cursor = self._database.find_pet_info({query_key: query_val})
+                    pet_cursor = self._database.find_pet_info({query_key: query_val}, prefix_matching = True)
                     customer_info_list = []
+                    existed_customer_id = set()
                     for pet_info in pet_cursor:
+                        # Pass this iteration if the customer id has already found
+                        if pet_info.customer_id in existed_customer_id:
+                            continue
+                        else:
+                            existed_customer_id.add(pet_info.customer_id)
                         customer_info_list.extend(
                             self._database.find_customer_info(
                                 {"uuid": pet_info.customer_id}
@@ -220,7 +226,7 @@ class MainWindowController(QtWidgets.QMainWindow, Ui_MainWindow):
                         )
                     cursor = customer_info_list
                 else:
-                    cursor = self._database.find_customer_info({query_key: query_val})
+                    cursor = self._database.find_customer_info({query_key: query_val}, prefix_matching = True)
         except:
             cursor = []
 
