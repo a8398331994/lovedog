@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import Union
 from uuid import UUID, uuid1
 from datetime import datetime, date
+from dateutil.relativedelta import relativedelta
 from lovedog.utils.enumeration import Gender, PetType, PetSize, PetFixed
 
 
@@ -145,12 +146,10 @@ class PetInfo:
         self._gender = gender.value
 
     @property
-    def age(self) -> int:
+    def age(self) -> str:
         based_date = datetime.fromtimestamp(self.birthday) if self.birthday else datetime.fromtimestamp(self.timestamp)
-        birthday_delta = datetime.today() - based_date
-        years = birthday_delta.days // 365
-        month = (birthday_delta.days % 365) // 12 
-        pet_age = f"{years}.{month}"
+        diff = relativedelta(datetime.today(), based_date)
+        pet_age = f"{diff.years}y{diff.months}m"
 
         return pet_age
 
